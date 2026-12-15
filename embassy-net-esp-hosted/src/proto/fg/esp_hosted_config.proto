@@ -398,6 +398,8 @@ message CtrlMsg_Resp_GetFwVersion {
     uint32 minor = 5;
     uint32 rev_patch1 = 6;
     uint32 rev_patch2 = 7;
+    /* Not in upstream esp-hosted-fg: git commit of the firmware build (20 bytes). Empty if unknown. */
+    bytes git_commit = 8;
 }
 
 message CtrlMsg_Req_SetCountryCode {

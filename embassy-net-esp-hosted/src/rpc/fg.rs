@@ -212,6 +212,7 @@ impl RpcBackend for FgBackend {
             minor: resp.minor,
             rev_patch1: resp.rev_patch1,
             rev_patch2: resp.rev_patch2,
+            git_commit: resp.git_commit.as_slice().try_into().ok(),
         })
     }
 

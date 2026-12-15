@@ -130,6 +130,10 @@ pub enum FwVersion {
         rev_patch1: u32,
         /// Second patch version component.
         rev_patch2: u32,
+        /// Git commit of the firmware build. Only some builds report it:
+        /// it is not in upstream esp-hosted-fg. `None` if the firmware does
+        /// not report it.
+        git_commit: Option<[u8; 20]>,
     },
 
     /// esp-hosted-mcu version

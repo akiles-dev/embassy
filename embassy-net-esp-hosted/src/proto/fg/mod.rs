@@ -6342,6 +6342,8 @@ pub struct CtrlMsg_Resp_GetFwVersion {
     pub r#minor: u32,
     pub r#rev_patch1: u32,
     pub r#rev_patch2: u32,
+    /// Not in upstream esp-hosted-fg: git commit of the firmware build (20 bytes). Empty if unknown.
+    pub r#git_commit: ::heapless::Vec<u8, 32>,
 }
 impl CtrlMsg_Resp_GetFwVersion {
     /// Return a reference to `resp`
@@ -6498,6 +6500,28 @@ impl CtrlMsg_Resp_GetFwVersion {
         self.r#rev_patch2 = value.into();
         self
     }
+    /// Return a reference to `git_commit`
+    #[inline]
+    pub fn r#git_commit(&self) -> &::heapless::Vec<u8, 32> {
+        &self.r#git_commit
+    }
+    /// Return a mutable reference to `git_commit`
+    #[inline]
+    pub fn mut_git_commit(&mut self) -> &mut ::heapless::Vec<u8, 32> {
+        &mut self.r#git_commit
+    }
+    /// Set the value of `git_commit`
+    #[inline]
+    pub fn set_git_commit(&mut self, value: ::heapless::Vec<u8, 32>) -> &mut Self {
+        self.r#git_commit = value.into();
+        self
+    }
+    /// Builder method that sets the value of `git_commit`. Useful for initializing the message.
+    #[inline]
+    pub fn init_git_commit(mut self, value: ::heapless::Vec<u8, 32>) -> Self {
+        self.r#git_commit = value.into();
+        self
+    }
 }
 impl ::micropb::MessageDecode for CtrlMsg_Resp_GetFwVersion {
     fn decode<IMPL_MICROPB_READ: ::micropb::PbRead>(
@@ -6577,6 +6601,12 @@ impl ::micropb::MessageDecode for CtrlMsg_Resp_GetFwVersion {
                         }
                     };
                 }
+                8u32 => {
+                    let mut_ref = &mut self.r#git_commit;
+                    {
+                        decoder.decode_bytes(mut_ref, ::micropb::Presence::Implicit)?;
+                    };
+                }
                 _ => {
                     decoder.skip_wire_value(tag.wire_type())?;
                 }
@@ -6644,6 +6674,14 @@ impl ::micropb::MessageEncode for CtrlMsg_Resp_GetFwVersion {
                 break 'msg (::core::result::Result::<usize, _>::Err(err));
             }
         }
+        match ::micropb::const_map!(::core::result::Result::Ok(33usize), |size| size + 1usize) {
+            ::core::result::Result::Ok(size) => {
+                max_size += size;
+            }
+            ::core::result::Result::Err(err) => {
+                break 'msg (::core::result::Result::<usize, _>::Err(err));
+            }
+        }
         ::core::result::Result::Ok(max_size)
     };
     fn encode<IMPL_MICROPB_WRITE: ::micropb::PbWrite>(
@@ -6700,6 +6738,13 @@ impl ::micropb::MessageEncode for CtrlMsg_Resp_GetFwVersion {
                 encoder.encode_varint32(*val_ref as _)?;
             }
         }
+        {
+            let val_ref = &self.r#git_commit;
+            if !val_ref.is_empty() {
+                encoder.encode_varint32(66u32)?;
+                encoder.encode_bytes(val_ref)?;
+            }
+        }
         Ok(())
     }
     fn compute_size(&self) -> usize {
@@ -6745,6 +6790,12 @@ impl ::micropb::MessageEncode for CtrlMsg_Resp_GetFwVersion {
             let val_ref = &self.r#rev_patch2;
             if *val_ref != 0 {
                 size += 1usize + ::micropb::size::sizeof_varint32(*val_ref as _);
+            }
+        }
+        {
+            let val_ref = &self.r#git_commit;
+            if !val_ref.is_empty() {
+                size += 1usize + ::micropb::size::sizeof_len_record(val_ref.len());
             }
         }
         size
