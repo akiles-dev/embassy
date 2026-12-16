@@ -17,6 +17,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `embassy_net_esp_hosted::new` now returns an `HostedResources` struct with named fields.
 - Added Bluetooth (BLE) support via the new `bluetooth` feature. `new` returns a `bluetooth::BtDriver` implementing `bt_hci::transport::Transport`/`bt_hci_transport::Transport`, exposing the ESP coprocessor's HCI controller over the ESP-Hosted HCI interface.
 - Added `FwVersion` struct and `Control::get_fw_version`.
+- Breaking: `Control::connect` takes a `ConnectOptions` argument.
+- Added `ConnectOptions::min_security` and `MinSecurity`, to accept only networks with a minimum security. Only the Akiles esp-hosted-fg fork supports it: other firmware ignores it.
 - Fixed compilation error with the `log` feature.
 - Added `Network::rssi`.
 - Fixed: `Control::connect` now accepts passwords up to 64 characters.

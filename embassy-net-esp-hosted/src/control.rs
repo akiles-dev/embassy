@@ -21,6 +21,38 @@ pub enum Error {
     Internal,
 }
 
+/// Weakest WiFi security the station accepts, for [`ConnectOptions::min_security`].
+///
+/// Each level also accepts all levels that are more secure.
+#[derive(Copy, Clone, PartialEq, Eq, Debug)]
+#[cfg_attr(feature = "defmt", derive(defmt::Format))]
+pub enum MinSecurity {
+    /// Open or OWE. The station uses OWE if the access point supports it.
+    /// The password must be empty.
+    Open,
+    /// OWE only, also in OWE transition mode. The password must be empty.
+    Owe,
+    /// WPA2-PSK or better.
+    Wpa2Psk,
+    /// WPA3-SAE or better.
+    Wpa3Psk,
+}
+
+/// Options for [`Control::connect`].
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+#[cfg_attr(feature = "defmt", derive(defmt::Format))]
+#[non_exhaustive]
+pub struct ConnectOptions {
+    /// Weakest security the station accepts.
+    ///
+    /// `None`: the firmware picks. esp-hosted-fg accepts WPA2-PSK or better
+    /// if the password has 8 or more characters, else it accepts open networks.
+    ///
+    /// Not in upstream esp-hosted-fg: only the Akiles esp-hosted-fg fork
+    /// supports it. Other firmware ignores it, and connects as with `None`.
+    pub min_security: Option<MinSecurity>,
+}
+
 /// WiFi security mode.
 #[derive(Copy, Clone, PartialEq, Eq, Debug)]
 #[cfg_attr(feature = "defmt", derive(defmt::Format))]
@@ -262,10 +294,12 @@ impl<'a> Control<'a> {
     }
 
     /// Connect to the network identified by ssid using the provided password.
-    pub async fn connect(&mut self, ssid: &str, password: &str) -> Result<(), Error> {
+    pub async fn connect(&mut self, ssid: &str, password: &str, options: ConnectOptions) -> Result<(), Error> {
         self.shared().connect_begin();
 
-        self.backend.connect_ap(&mut self.ioctl, ssid, password).await?;
+        self.backend
+            .connect_ap(&mut self.ioctl, ssid, password, &options)
+            .await?;
 
         // The firmware never sends the connected event; a successful
         // ConnectAP response already means we're associated. A disconnect

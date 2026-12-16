@@ -2,13 +2,14 @@ use heapless::{String, Vec};
 use micropb::MessageDecode;
 
 use super::{HostedEvent, IoctlCtx, RpcBackend, check_resp};
-use crate::control::{Error, Security, Status};
+use crate::control::{ConnectOptions, Error, MinSecurity, Security, Status};
 use crate::proto::fg::CtrlEvent_::Payload as EventPayload;
 use crate::proto::fg::CtrlMsg_::Payload;
 use crate::proto::fg::{
-    CtrlEvent, CtrlMsg, CtrlMsg_Req_ConfigHeartbeat, CtrlMsg_Req_ConnectAP, CtrlMsg_Req_GetAPConfig,
-    CtrlMsg_Req_GetMacAddress, CtrlMsg_Req_GetStatus, CtrlMsg_Req_OTABegin, CtrlMsg_Req_OTAEnd, CtrlMsg_Req_OTAWrite,
-    CtrlMsg_Req_ScanResult, CtrlMsg_Req_SetMode, CtrlMsgId, CtrlMsgType, ScanResult,
+    Ctrl_WifiMinSecurity, CtrlEvent, CtrlMsg, CtrlMsg_Req_ConfigHeartbeat, CtrlMsg_Req_ConnectAP,
+    CtrlMsg_Req_GetAPConfig, CtrlMsg_Req_GetMacAddress, CtrlMsg_Req_GetStatus, CtrlMsg_Req_OTABegin,
+    CtrlMsg_Req_OTAEnd, CtrlMsg_Req_OTAWrite, CtrlMsg_Req_ScanResult, CtrlMsg_Req_SetMode, CtrlMsgId, CtrlMsgType,
+    ScanResult,
 };
 use crate::rpc::from_utf8_lossy;
 use crate::{FwVersion, InterfaceType, Network, WifiMode};
@@ -166,7 +167,13 @@ impl RpcBackend for FgBackend {
         Ok(())
     }
 
-    async fn connect_ap(&self, ctx: &mut IoctlCtx<'_>, ssid: &str, pwd: &str) -> Result<(), Error> {
+    async fn connect_ap(
+        &self,
+        ctx: &mut IoctlCtx<'_>,
+        ssid: &str,
+        pwd: &str,
+        options: &ConnectOptions,
+    ) -> Result<(), Error> {
         const WIFI_BAND_MODE_AUTO: i32 = 3;
 
         let req = CtrlMsg_Req_ConnectAP {
@@ -176,6 +183,13 @@ impl RpcBackend for FgBackend {
             listen_interval: 3,
             is_wpa3_supported: true,
             band_mode: WIFI_BAND_MODE_AUTO,
+            min_security: match options.min_security {
+                None => Ctrl_WifiMinSecurity::MinSecurityDefault,
+                Some(MinSecurity::Open) => Ctrl_WifiMinSecurity::MinSecurityOpen,
+                Some(MinSecurity::Owe) => Ctrl_WifiMinSecurity::MinSecurityOwe,
+                Some(MinSecurity::Wpa2Psk) => Ctrl_WifiMinSecurity::MinSecurityWpa2Psk,
+                Some(MinSecurity::Wpa3Psk) => Ctrl_WifiMinSecurity::MinSecurityWpa3Psk,
+            },
         };
         exchange!(ctx, ReqConnectAp, RespConnectAp, req);
         Ok(())

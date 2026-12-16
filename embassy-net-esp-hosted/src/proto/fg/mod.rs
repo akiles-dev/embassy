@@ -1945,6 +1945,8 @@ pub struct CtrlMsg_Req_ConnectAP {
     pub r#is_wpa3_supported: bool,
     pub r#listen_interval: i32,
     pub r#band_mode: i32,
+    /// Not in upstream esp-hosted-fg: see Ctrl_WifiMinSecurity.
+    pub r#min_security: Ctrl_WifiMinSecurity,
 }
 impl CtrlMsg_Req_ConnectAP {
     /// Return a reference to `ssid`
@@ -2079,6 +2081,28 @@ impl CtrlMsg_Req_ConnectAP {
         self.r#band_mode = value.into();
         self
     }
+    /// Return a reference to `min_security`
+    #[inline]
+    pub fn r#min_security(&self) -> &Ctrl_WifiMinSecurity {
+        &self.r#min_security
+    }
+    /// Return a mutable reference to `min_security`
+    #[inline]
+    pub fn mut_min_security(&mut self) -> &mut Ctrl_WifiMinSecurity {
+        &mut self.r#min_security
+    }
+    /// Set the value of `min_security`
+    #[inline]
+    pub fn set_min_security(&mut self, value: Ctrl_WifiMinSecurity) -> &mut Self {
+        self.r#min_security = value.into();
+        self
+    }
+    /// Builder method that sets the value of `min_security`. Useful for initializing the message.
+    #[inline]
+    pub fn init_min_security(mut self, value: Ctrl_WifiMinSecurity) -> Self {
+        self.r#min_security = value.into();
+        self
+    }
 }
 impl ::micropb::MessageDecode for CtrlMsg_Req_ConnectAP {
     fn decode<IMPL_MICROPB_READ: ::micropb::PbRead>(
@@ -2136,6 +2160,16 @@ impl ::micropb::MessageDecode for CtrlMsg_Req_ConnectAP {
                         let val = decoder.decode_int32()?;
                         let val_ref = &val;
                         if *val_ref != 0 {
+                            *mut_ref = val as _;
+                        }
+                    };
+                }
+                7u32 => {
+                    let mut_ref = &mut self.r#min_security;
+                    {
+                        let val = decoder.decode_int32().map(|n| Ctrl_WifiMinSecurity(n as _))?;
+                        let val_ref = &val;
+                        if val_ref.0 != 0 {
                             *mut_ref = val as _;
                         }
                     };
@@ -2199,6 +2233,16 @@ impl ::micropb::MessageEncode for CtrlMsg_Req_ConnectAP {
                 break 'msg (::core::result::Result::<usize, _>::Err(err));
             }
         }
+        match ::micropb::const_map!(::core::result::Result::Ok(Ctrl_WifiMinSecurity::_MAX_SIZE), |size| size
+            + 1usize)
+        {
+            ::core::result::Result::Ok(size) => {
+                max_size += size;
+            }
+            ::core::result::Result::Err(err) => {
+                break 'msg (::core::result::Result::<usize, _>::Err(err));
+            }
+        }
         ::core::result::Result::Ok(max_size)
     };
     fn encode<IMPL_MICROPB_WRITE: ::micropb::PbWrite>(
@@ -2248,6 +2292,13 @@ impl ::micropb::MessageEncode for CtrlMsg_Req_ConnectAP {
                 encoder.encode_int32(*val_ref as _)?;
             }
         }
+        {
+            let val_ref = &self.r#min_security;
+            if val_ref.0 != 0 {
+                encoder.encode_varint32(56u32)?;
+                encoder.encode_int32(val_ref.0 as _)?;
+            }
+        }
         Ok(())
     }
     fn compute_size(&self) -> usize {
@@ -2287,6 +2338,12 @@ impl ::micropb::MessageEncode for CtrlMsg_Req_ConnectAP {
             let val_ref = &self.r#band_mode;
             if *val_ref != 0 {
                 size += 1usize + ::micropb::size::sizeof_int32(*val_ref as _);
+            }
+        }
+        {
+            let val_ref = &self.r#min_security;
+            if val_ref.0 != 0 {
+                size += 1usize + ::micropb::size::sizeof_int32(val_ref.0 as _);
             }
         }
         size
@@ -12865,6 +12922,36 @@ impl core::default::Default for Ctrl_WifiSecProt {
     }
 }
 impl core::convert::From<i32> for Ctrl_WifiSecProt {
+    fn from(val: i32) -> Self {
+        Self(val)
+    }
+}
+/// Not in upstream esp-hosted-fg: the weakest security the station accepts (CtrlMsg_Req_ConnectAP).
+/// Firmware without it ignores the field and uses Default.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+#[repr(transparent)]
+#[cfg_attr(feature = "defmt", derive(defmt::Format))]
+pub struct Ctrl_WifiMinSecurity(pub i32);
+impl Ctrl_WifiMinSecurity {
+    /// Maximum encoded size of the enum
+    pub const _MAX_SIZE: usize = 10usize;
+    /// Not given: WPA2-PSK or better if pwd has 8 or more characters, else open.
+    pub const MinSecurityDefault: Self = Self(0);
+    /// Open or OWE. The station uses OWE if the AP supports it. No pwd.
+    pub const MinSecurityOpen: Self = Self(1);
+    /// OWE only, also in OWE transition mode. No pwd.
+    pub const MinSecurityOwe: Self = Self(2);
+    /// WPA2-PSK or better.
+    pub const MinSecurityWpa2Psk: Self = Self(3);
+    /// WPA3-SAE or better.
+    pub const MinSecurityWpa3Psk: Self = Self(4);
+}
+impl core::default::Default for Ctrl_WifiMinSecurity {
+    fn default() -> Self {
+        Self(0)
+    }
+}
+impl core::convert::From<i32> for Ctrl_WifiMinSecurity {
     fn from(val: i32) -> Self {
         Self(val)
     }

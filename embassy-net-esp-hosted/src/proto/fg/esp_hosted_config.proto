@@ -48,6 +48,21 @@ enum Ctrl_WifiSecProt {
     WPA2_WPA3_PSK = 7;
 }
 
+/* Not in upstream esp-hosted-fg: the weakest security the station accepts (CtrlMsg_Req_ConnectAP).
+ * Firmware without it ignores the field and uses Default. */
+enum Ctrl_WifiMinSecurity {
+    /* Not given: WPA2-PSK or better if pwd has 8 or more characters, else open. */
+    MinSecurity_Default = 0;
+    /* Open or OWE. The station uses OWE if the AP supports it. No pwd. */
+    MinSecurity_Open = 1;
+    /* OWE only, also in OWE transition mode. No pwd. */
+    MinSecurity_Owe = 2;
+    /* WPA2-PSK or better. */
+    MinSecurity_Wpa2Psk = 3;
+    /* WPA3-SAE or better. */
+    MinSecurity_Wpa3Psk = 4;
+}
+
 /* enums for Control path */
 enum Ctrl_Status {
     Connected = 0;
@@ -254,6 +269,8 @@ message CtrlMsg_Req_ConnectAP {
     bool is_wpa3_supported = 4;
     int32 listen_interval = 5;
     int32 band_mode = 6;
+    /* Not in upstream esp-hosted-fg: see Ctrl_WifiMinSecurity. */
+    Ctrl_WifiMinSecurity min_security = 7;
 }
 
 message  CtrlMsg_Resp_ConnectAP {

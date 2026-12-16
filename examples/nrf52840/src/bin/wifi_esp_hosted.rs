@@ -75,7 +75,7 @@ async fn main(spawner: Spawner) {
     spawner.spawn(unwrap!(wifi_task(runner)));
 
     unwrap!(control.init().await);
-    unwrap!(control.connect(WIFI_NETWORK, WIFI_PASSWORD).await);
+    unwrap!(control.connect(WIFI_NETWORK, WIFI_PASSWORD, Default::default()).await);
 
     // Generate random seed
     let mut rng = Rng::new(p.RNG, Irqs);

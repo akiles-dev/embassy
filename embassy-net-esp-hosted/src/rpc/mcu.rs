@@ -2,7 +2,7 @@ use heapless::{String, Vec};
 use micropb::MessageDecode;
 
 use super::{HostedEvent, IoctlCtx, RpcBackend, check_resp};
-use crate::control::{Error, Security, Status};
+use crate::control::{ConnectOptions, Error, Security, Status};
 use crate::proto::mcu::Rpc_::Payload;
 use crate::proto::mcu::RpcEvent_::Payload as EventPayload;
 use crate::proto::mcu::{
@@ -235,7 +235,14 @@ impl RpcBackend for McuBackend {
         res
     }
 
-    async fn connect_ap(&self, ctx: &mut IoctlCtx<'_>, ssid: &str, pwd: &str) -> Result<(), Error> {
+    async fn connect_ap(
+        &self,
+        ctx: &mut IoctlCtx<'_>,
+        ssid: &str,
+        pwd: &str,
+        _options: &ConnectOptions,
+    ) -> Result<(), Error> {
+        // esp-hosted-mcu does not support `ConnectOptions::min_security`.
         let mut req = Rpc_Req_WifiSetConfig::default();
         req.set_iface(WifiInterface::Sta as _);
         let sta_config = StaConfig::new(ssid, pwd, Security::Wpa2Psk)?;
