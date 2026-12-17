@@ -1,5 +1,7 @@
 use core::mem::DropGuard;
 
+use embassy_time::{Duration, with_timeout};
+
 use micropb::{MessageDecode, MessageEncode, PbDecoder, PbEncoder};
 
 use crate::MAX_IOCTL_SIZE;
@@ -77,7 +79,16 @@ impl<'a> IoctlCtx<'a> {
 }
 
 impl Ioctl<'_> {
-    pub async fn exchange(&mut self, msg: &mut (impl MessageDecode + MessageEncode)) -> Result<(), Error> {
+    /// Send `msg` and wait at most `timeout` for the response, which replaces
+    /// `msg`. On timeout the request is abandoned: a response that comes later
+    /// is dropped, unless the next request is already waiting for its own
+    /// response (the firmware does not echo the request `uid`, so they can't be
+    /// matched). Then that request gets the wrong response type and fails.
+    pub async fn exchange(
+        &mut self,
+        msg: &mut (impl MessageDecode + MessageEncode),
+        timeout: Duration,
+    ) -> Result<(), Error> {
         let buf_len = self.ioctl_buffer.len();
 
         let mut encoder = PbEncoder::new(&mut self.ioctl_buffer[..]);
@@ -90,7 +101,14 @@ impl Ioctl<'_> {
 
         let ioctl = DropGuard::new(self.shared, |s| s.ioctl_cancel());
 
-        let resp_len = ioctl.ioctl(self.ioctl_buffer, req_len).await;
+        // On timeout, `ioctl` is dropped and cancels the request.
+        let resp_len = match with_timeout(timeout, ioctl.ioctl(self.ioctl_buffer, req_len)).await {
+            Ok(resp_len) => resp_len,
+            Err(_) => {
+                warn!("control request timed out");
+                return Err(Error::Timeout);
+            }
+        };
 
         DropGuard::dismiss(ioctl);
 

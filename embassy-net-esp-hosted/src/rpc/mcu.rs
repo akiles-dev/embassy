@@ -18,7 +18,10 @@ use crate::rpc::from_utf8_lossy;
 use crate::{FwVersion, InterfaceType, Network, WifiMode};
 
 macro_rules! exchange {
-    ($ctx:ident, $req_variant:ident, $resp_variant:ident, $req:expr) => {{
+    ($ctx:ident, $req_variant:ident, $resp_variant:ident, $req:expr) => {
+        exchange!($ctx, $req_variant, $resp_variant, $req, super::IOCTL_TIMEOUT)
+    };
+    ($ctx:ident, $req_variant:ident, $resp_variant:ident, $req:expr, $timeout:expr) => {{
         let (mut ioctl, msg) = $ctx.mcu();
         *msg = Rpc {
             msg_id: RpcId::$req_variant,
@@ -28,7 +31,7 @@ macro_rules! exchange {
         };
 
         debug!("ioctl req: {:?}", msg);
-        ioctl.exchange(msg).await?;
+        ioctl.exchange(msg, $timeout).await?;
         debug!("ioctl resp: {:?}", msg);
 
         let Some(Payload::$resp_variant(ref resp)) = msg.payload else {
@@ -205,7 +208,7 @@ impl RpcBackend for McuBackend {
             block: true,
             ..Default::default()
         };
-        exchange!(ctx, ReqWifiScanStart, RespWifiScanStart, req);
+        exchange!(ctx, ReqWifiScanStart, RespWifiScanStart, req, super::SCAN_TIMEOUT);
 
         let req = Rpc_Req_WifiScanGetApNum {};
         let ap_num = exchange!(ctx, ReqWifiScanGetApNum, RespWifiScanGetApNum, req);
@@ -255,7 +258,7 @@ impl RpcBackend for McuBackend {
         self.start_wifi(ctx).await?;
 
         let req = Rpc_Req_WifiConnect::default();
-        exchange!(ctx, ReqWifiConnect, RespWifiConnect, req);
+        exchange!(ctx, ReqWifiConnect, RespWifiConnect, req, super::CONNECT_TIMEOUT);
 
         Ok(())
     }
@@ -296,7 +299,7 @@ impl RpcBackend for McuBackend {
         };
 
         debug!("ioctl req: {:?}", msg);
-        ioctl.exchange(msg).await?;
+        ioctl.exchange(msg, super::IOCTL_TIMEOUT).await?;
         debug!("ioctl resp: {:?}", msg);
 
         let Some(Payload::RespGetCoprocessorFwversion(ref resp)) = msg.payload else {
@@ -315,7 +318,7 @@ impl RpcBackend for McuBackend {
     async fn ota_begin(&self, ctx: &mut IoctlCtx<'_>) -> Result<(), Error> {
         let req = Rpc_Req_OTABegin::default();
 
-        exchange!(ctx, ReqOtaBegin, RespOtaBegin, req);
+        exchange!(ctx, ReqOtaBegin, RespOtaBegin, req, super::OTA_BEGIN_TIMEOUT);
         Ok(())
     }
 
@@ -329,7 +332,7 @@ impl RpcBackend for McuBackend {
 
     async fn ota_end(&self, ctx: &mut IoctlCtx<'_>) -> Result<(), Error> {
         let req = Rpc_Req_OTAEnd {};
-        exchange!(ctx, ReqOtaEnd, RespOtaEnd, req);
+        exchange!(ctx, ReqOtaEnd, RespOtaEnd, req, super::OTA_END_TIMEOUT);
 
         let req = Rpc_Req_OTAActivate {};
         exchange!(ctx, ReqOtaActivate, RespOtaActivate, req);

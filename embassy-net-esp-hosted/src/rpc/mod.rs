@@ -9,8 +9,26 @@ pub(crate) mod ioctl_ctx;
 #[cfg(feature = "esp-hosted-mcu")]
 mod mcu;
 
+use embassy_time::Duration;
 use heapless::Vec;
 pub use ioctl_ctx::IoctlCtx;
+
+/// How long a control request waits for its response, unless it has its own
+/// timeout below. The firmware answers most requests in a few ms. An OTA write
+/// takes up to about 90 ms (the 2022 esp-hosted-fg sleeps 40 ms in each OTA
+/// request before it writes the flash).
+pub(crate) const IOCTL_TIMEOUT: Duration = Duration::from_secs(10);
+/// Scan: the firmware scans all channels before it answers (1.5 to 5 s).
+pub(crate) const SCAN_TIMEOUT: Duration = Duration::from_secs(30);
+/// Connect: esp-hosted-fg up to 0.0.5 answers only when the association
+/// concludes, after up to 3 attempts, each usually under 15 s. Newer firmware
+/// answers at once and reports the result with an event.
+pub(crate) const CONNECT_TIMEOUT: Duration = Duration::from_secs(120);
+/// OTA begin erases the whole OTA partition (1 MiB): about 4 s, but the flash
+/// datasheets allow up to 2 s for each 64 KiB block.
+pub(crate) const OTA_BEGIN_TIMEOUT: Duration = Duration::from_secs(60);
+/// OTA end reads the image back and checks its hash (1 to 2 s).
+pub(crate) const OTA_END_TIMEOUT: Duration = Duration::from_secs(30);
 
 use crate::control::{ConnectOptions, Error, Status};
 use crate::{FwVersion, InterfaceType, Network, WifiMode};

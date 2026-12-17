@@ -1,6 +1,5 @@
 use embassy_net_driver_channel as ch;
 use embassy_net_driver_channel::driver::{HardwareAddress, LinkState};
-#[cfg(feature = "esp-hosted-fg")]
 use embassy_time::{Duration, with_timeout};
 use heapless::{String, Vec};
 
@@ -102,6 +101,10 @@ pub enum Security {
 /// implement the request and never answers it, so the probe must be bounded.
 #[cfg(feature = "esp-hosted-fg")]
 const FW_VERSION_PROBE_TIMEOUT: Duration = Duration::from_secs(2);
+
+/// How long `ota_end` waits for the firmware to start again: the reset, the
+/// boot, the first boot checks of the new image and the init requests.
+const OTA_REINIT_TIMEOUT: Duration = Duration::from_secs(30);
 
 /// Handle for managing the network and WiFI state.
 pub struct Control<'a> {
@@ -359,6 +362,8 @@ impl<'a> Control<'a> {
         self.backend.ota_end(&mut self.ioctl).await?;
         self.shared().reboot();
         // Wait for re-init
-        self.init().await
+        with_timeout(OTA_REINIT_TIMEOUT, self.init())
+            .await
+            .unwrap_or(Err(Error::Timeout))
     }
 }
