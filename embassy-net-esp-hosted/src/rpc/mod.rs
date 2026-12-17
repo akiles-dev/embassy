@@ -30,7 +30,7 @@ pub(crate) const OTA_BEGIN_TIMEOUT: Duration = Duration::from_secs(60);
 /// OTA end reads the image back and checks its hash (1 to 2 s).
 pub(crate) const OTA_END_TIMEOUT: Duration = Duration::from_secs(30);
 
-use crate::control::{ConnectOptions, Error, Status};
+use crate::control::{ConnectOptions, Error, PowerSave, Status};
 use crate::{FwVersion, InterfaceType, Network, WifiMode};
 
 /// Normalized control-path events from the coprocessor.
@@ -65,6 +65,7 @@ pub trait RpcBackend {
     async fn start_wifi(&self, ctx: &mut IoctlCtx<'_>) -> Result<(), Error>;
     async fn config_heartbeat(&self, ctx: &mut IoctlCtx<'_>, secs: u32) -> Result<(), Error>;
     async fn set_mode(&self, ctx: &mut IoctlCtx<'_>, mode: WifiMode) -> Result<(), Error>;
+    async fn set_power_save(&self, ctx: &mut IoctlCtx<'_>, mode: PowerSave) -> Result<(), Error>;
     /// The largest image chunk of one OTA write request.
     fn ota_chunk_size(&self) -> usize {
         256
@@ -147,6 +148,10 @@ impl RpcBackend for Backend {
 
     async fn set_mode(&self, ctx: &mut IoctlCtx<'_>, mode: WifiMode) -> Result<(), Error> {
         each_backend!(self, b => b.set_mode(ctx, mode).await)
+    }
+
+    async fn set_power_save(&self, ctx: &mut IoctlCtx<'_>, mode: PowerSave) -> Result<(), Error> {
+        each_backend!(self, b => b.set_power_save(ctx, mode).await)
     }
 
     fn ota_chunk_size(&self) -> usize {
@@ -306,6 +311,9 @@ impl RpcBackend for NoBackend {
         Err(Error::Internal)
     }
     async fn set_mode(&self, _ctx: &mut IoctlCtx<'_>, _mode: WifiMode) -> Result<(), Error> {
+        Err(Error::Internal)
+    }
+    async fn set_power_save(&self, _ctx: &mut IoctlCtx<'_>, _mode: PowerSave) -> Result<(), Error> {
         Err(Error::Internal)
     }
     async fn get_mac_addr(&self, _ctx: &mut IoctlCtx<'_>) -> Result<[u8; 6], Error> {

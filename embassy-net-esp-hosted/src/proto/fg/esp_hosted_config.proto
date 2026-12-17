@@ -104,7 +104,7 @@ enum CtrlMsgId {
     //Req_GetSoftAPConnectedSTAList = 112;
     //Req_StopSoftAP = 113;
 
-    //Req_SetPowerSaveMode = 114;
+    Req_SetPowerSaveMode = 114;
     //Req_GetPowerSaveMode = 115;
 
     Req_OTABegin = 116;
@@ -145,7 +145,7 @@ enum CtrlMsgId {
     //Resp_GetSoftAPConnectedSTAList = 212;
     //Resp_StopSoftAP = 213;
 
-    //Resp_SetPowerSaveMode = 214;
+    Resp_SetPowerSaveMode = 214;
     //Resp_GetPowerSaveMode = 215;
 
     Resp_OTABegin = 216;
@@ -581,7 +581,7 @@ message CtrlMsg {
         //CtrlMsg_Req_SoftAPConnectedSTA req_softap_connected_stas_list = 112;
         //CtrlMsg_Req_GetStatus req_stop_softap = 113;
 
-        //CtrlMsg_Req_SetMode req_set_power_save_mode = 114;
+        CtrlMsg_Req_SetMode req_set_power_save_mode = 114;
         //CtrlMsg_Req_GetMode req_get_power_save_mode = 115;
 
         CtrlMsg_Req_OTABegin req_ota_begin = 116;
@@ -616,7 +616,7 @@ message CtrlMsg {
         //CtrlMsg_Resp_SoftAPConnectedSTA resp_softap_connected_stas_list = 212;
         //CtrlMsg_Resp_GetStatus resp_stop_softap = 213;
 
-        //CtrlMsg_Resp_SetMode resp_set_power_save_mode = 214;
+        CtrlMsg_Resp_SetMode resp_set_power_save_mode = 214;
         //CtrlMsg_Resp_GetMode resp_get_power_save_mode = 215;
 
         CtrlMsg_Resp_OTABegin resp_ota_begin = 216;

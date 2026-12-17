@@ -20,6 +20,19 @@ pub enum Error {
     Internal,
 }
 
+/// WiFi power save mode of the station, for [`Control::set_power_save`].
+#[derive(Copy, Clone, PartialEq, Eq, Debug)]
+#[cfg_attr(feature = "defmt", derive(defmt::Format))]
+pub enum PowerSave {
+    /// The radio is always on: the lowest latency, the highest current.
+    None,
+    /// The station wakes up for each DTIM beacon.
+    MinModem,
+    /// The station wakes up after each listen interval (several beacons).
+    /// The access point keeps the packets for the station until then.
+    MaxModem,
+}
+
 /// Weakest WiFi security the station accepts, for [`ConnectOptions::min_security`].
 ///
 /// Each level also accepts all levels that are more secure.
@@ -333,6 +346,14 @@ impl<'a> Control<'a> {
     /// Return the firmware version of the device.
     pub async fn get_fw_version(&mut self) -> Result<FwVersion, Error> {
         self.backend.get_fw_version(&mut self.ioctl).await
+    }
+
+    /// Set the WiFi power save mode of the station.
+    ///
+    /// esp-hosted-fg up to 2024 accepts only [`PowerSave::MinModem`] and
+    /// [`PowerSave::MaxModem`].
+    pub async fn set_power_save(&mut self, mode: PowerSave) -> Result<(), Error> {
+        self.backend.set_power_save(&mut self.ioctl, mode).await
     }
 
     /// Initiate a firmware update.

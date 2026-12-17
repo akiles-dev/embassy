@@ -11352,6 +11352,19 @@ impl ::micropb::MessageDecode for CtrlMsg {
                     };
                     mut_ref.decode_len_delimited(decoder)?;
                 }
+                114u32 => {
+                    let mut_ref = loop {
+                        if let ::core::option::Option::Some(variant) = &mut self.r#payload {
+                            if let CtrlMsg_::Payload::ReqSetPowerSaveMode(variant) = &mut *variant {
+                                break &mut *variant;
+                            }
+                        }
+                        self.r#payload = ::core::option::Option::Some(CtrlMsg_::Payload::ReqSetPowerSaveMode(
+                            ::core::default::Default::default(),
+                        ));
+                    };
+                    mut_ref.decode_len_delimited(decoder)?;
+                }
                 105u32 => {
                     let mut_ref = loop {
                         if let ::core::option::Option::Some(variant) = &mut self.r#payload {
@@ -11490,6 +11503,19 @@ impl ::micropb::MessageDecode for CtrlMsg {
                             }
                         }
                         self.r#payload = ::core::option::Option::Some(CtrlMsg_::Payload::RespSetWifiMode(
+                            ::core::default::Default::default(),
+                        ));
+                    };
+                    mut_ref.decode_len_delimited(decoder)?;
+                }
+                214u32 => {
+                    let mut_ref = loop {
+                        if let ::core::option::Option::Some(variant) = &mut self.r#payload {
+                            if let CtrlMsg_::Payload::RespSetPowerSaveMode(variant) = &mut *variant {
+                                break &mut *variant;
+                            }
+                        }
+                        self.r#payload = ::core::option::Option::Some(CtrlMsg_::Payload::RespSetPowerSaveMode(
                             ::core::default::Default::default(),
                         ));
                     };
@@ -12052,6 +12078,11 @@ impl ::micropb::MessageEncode for CtrlMsg {
                     encoder.encode_varint32(834u32)?;
                     val_ref.encode_len_delimited(encoder)?;
                 }
+                CtrlMsg_::Payload::ReqSetPowerSaveMode(val_ref) => {
+                    let val_ref = &*val_ref;
+                    encoder.encode_varint32(914u32)?;
+                    val_ref.encode_len_delimited(encoder)?;
+                }
                 CtrlMsg_::Payload::ReqScanApList(val_ref) => {
                     let val_ref = &*val_ref;
                     encoder.encode_varint32(842u32)?;
@@ -12105,6 +12136,11 @@ impl ::micropb::MessageEncode for CtrlMsg {
                 CtrlMsg_::Payload::RespSetWifiMode(val_ref) => {
                     let val_ref = &*val_ref;
                     encoder.encode_varint32(1634u32)?;
+                    val_ref.encode_len_delimited(encoder)?;
+                }
+                CtrlMsg_::Payload::RespSetPowerSaveMode(val_ref) => {
+                    let val_ref = &*val_ref;
+                    encoder.encode_varint32(1714u32)?;
                     val_ref.encode_len_delimited(encoder)?;
                 }
                 CtrlMsg_::Payload::RespScanApList(val_ref) => {
@@ -12193,6 +12229,10 @@ impl ::micropb::MessageEncode for CtrlMsg {
                     let val_ref = &*val_ref;
                     size += 2usize + ::micropb::size::sizeof_len_record(val_ref.compute_size());
                 }
+                CtrlMsg_::Payload::ReqSetPowerSaveMode(val_ref) => {
+                    let val_ref = &*val_ref;
+                    size += 2usize + ::micropb::size::sizeof_len_record(val_ref.compute_size());
+                }
                 CtrlMsg_::Payload::ReqScanApList(val_ref) => {
                     let val_ref = &*val_ref;
                     size += 2usize + ::micropb::size::sizeof_len_record(val_ref.compute_size());
@@ -12234,6 +12274,10 @@ impl ::micropb::MessageEncode for CtrlMsg {
                     size += 2usize + ::micropb::size::sizeof_len_record(val_ref.compute_size());
                 }
                 CtrlMsg_::Payload::RespSetWifiMode(val_ref) => {
+                    let val_ref = &*val_ref;
+                    size += 2usize + ::micropb::size::sizeof_len_record(val_ref.compute_size());
+                }
+                CtrlMsg_::Payload::RespSetPowerSaveMode(val_ref) => {
                     let val_ref = &*val_ref;
                     size += 2usize + ::micropb::size::sizeof_len_record(val_ref.compute_size());
                 }
@@ -12289,6 +12333,7 @@ pub mod CtrlMsg_ {
         ///CtrlMsg_Req_SetMacAddress req_set_mac_address = 102;
         ///CtrlMsg_Req_GetMode req_get_wifi_mode = 103;
         ReqSetWifiMode(super::CtrlMsg_Req_SetMode),
+        ReqSetPowerSaveMode(super::CtrlMsg_Req_SetMode),
         ReqScanApList(super::CtrlMsg_Req_ScanResult),
         ReqGetApConfig(super::CtrlMsg_Req_GetAPConfig),
         ReqConnectAp(super::CtrlMsg_Req_ConnectAP),
@@ -12312,6 +12357,7 @@ pub mod CtrlMsg_ {
         ///CtrlMsg_Resp_SetMacAddress resp_set_mac_address = 202;
         ///CtrlMsg_Resp_GetMode resp_get_wifi_mode = 203;
         RespSetWifiMode(super::CtrlMsg_Resp_SetMode),
+        RespSetPowerSaveMode(super::CtrlMsg_Resp_SetMode),
         RespScanApList(super::CtrlMsg_Resp_ScanResult),
         RespGetApConfig(super::CtrlMsg_Resp_GetAPConfig),
         RespConnectAp(super::CtrlMsg_Resp_ConnectAP),
@@ -13016,6 +13062,7 @@ impl CtrlMsgId {
     ///Req_SetMacAddress = 102;
     ///Req_GetWifiMode = 103;
     pub const ReqSetWifiMode: Self = Self(104);
+    pub const ReqSetPowerSaveMode: Self = Self(114);
     pub const ReqGetApScanList: Self = Self(105);
     pub const ReqGetApConfig: Self = Self(106);
     pub const ReqConnectAp: Self = Self(107);
@@ -13036,6 +13083,7 @@ impl CtrlMsgId {
     ///Resp_SetMacAddress = 202;
     ///Resp_GetWifiMode = 203;
     pub const RespSetWifiMode: Self = Self(204);
+    pub const RespSetPowerSaveMode: Self = Self(214);
     pub const RespGetApScanList: Self = Self(205);
     pub const RespGetApConfig: Self = Self(206);
     pub const RespConnectAp: Self = Self(207);

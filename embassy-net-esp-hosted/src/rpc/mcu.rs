@@ -2,7 +2,7 @@ use heapless::{String, Vec};
 use micropb::MessageDecode;
 
 use super::{HostedEvent, IoctlCtx, RpcBackend, check_resp};
-use crate::control::{ConnectOptions, Error, Security, Status};
+use crate::control::{ConnectOptions, Error, PowerSave, Security, Status};
 use crate::proto::mcu::Rpc_::Payload;
 use crate::proto::mcu::RpcEvent_::Payload as EventPayload;
 use crate::proto::mcu::{
@@ -181,6 +181,11 @@ impl RpcBackend for McuBackend {
         let req = Rpc_Req_WifiStart::default();
         exchange!(ctx, ReqWifiStart, RespWifiStart, req);
         Ok(())
+    }
+
+    async fn set_power_save(&self, _ctx: &mut IoctlCtx<'_>, _mode: PowerSave) -> Result<(), Error> {
+        // Rpc_Req_WifiSetPs is not in the generated bindings.
+        Err(Error::Internal)
     }
 
     async fn set_mode(&self, ctx: &mut IoctlCtx<'_>, mode: WifiMode) -> Result<(), Error> {

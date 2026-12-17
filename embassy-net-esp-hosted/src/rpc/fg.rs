@@ -2,11 +2,11 @@ use heapless::{String, Vec};
 use micropb::MessageDecode;
 
 use super::{HostedEvent, IoctlCtx, RpcBackend, check_resp};
-use crate::control::{ConnectOptions, Error, MinSecurity, Security, Status};
+use crate::control::{ConnectOptions, Error, MinSecurity, PowerSave, Security, Status};
 use crate::proto::fg::CtrlEvent_::Payload as EventPayload;
 use crate::proto::fg::CtrlMsg_::Payload;
 use crate::proto::fg::{
-    Ctrl_WifiMinSecurity, CtrlEvent, CtrlMsg, CtrlMsg_Req_ConfigHeartbeat, CtrlMsg_Req_ConnectAP,
+    Ctrl_WifiMinSecurity, Ctrl_WifiPowerSave, CtrlEvent, CtrlMsg, CtrlMsg_Req_ConfigHeartbeat, CtrlMsg_Req_ConnectAP,
     CtrlMsg_Req_GetAPConfig, CtrlMsg_Req_GetMacAddress, CtrlMsg_Req_GetStatus, CtrlMsg_Req_OTABegin,
     CtrlMsg_Req_OTAEnd, CtrlMsg_Req_OTAWrite, CtrlMsg_Req_ScanResult, CtrlMsg_Req_SetMode, CtrlMsgId, CtrlMsgType,
     ScanResult,
@@ -135,6 +135,17 @@ impl RpcBackend for FgBackend {
         // transfer carries 1588 bytes. So 1 KiB and the headers fit in one
         // transfer. Fewer, bigger writes make the update much faster.
         1024
+    }
+
+    async fn set_power_save(&self, ctx: &mut IoctlCtx<'_>, mode: PowerSave) -> Result<(), Error> {
+        let mode = match mode {
+            PowerSave::None => Ctrl_WifiPowerSave::NoPs,
+            PowerSave::MinModem => Ctrl_WifiPowerSave::MinModem,
+            PowerSave::MaxModem => Ctrl_WifiPowerSave::MaxModem,
+        };
+        let req = CtrlMsg_Req_SetMode { mode: mode.0 };
+        exchange!(ctx, ReqSetPowerSaveMode, RespSetPowerSaveMode, req);
+        Ok(())
     }
 
     async fn get_mac_addr(&self, ctx: &mut IoctlCtx<'_>) -> Result<[u8; 6], Error> {
