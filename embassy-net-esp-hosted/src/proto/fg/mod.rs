@@ -4390,28 +4390,28 @@ impl ::micropb::MessageEncode for CtrlMsg_Resp_OTABegin {
 #[derive(Debug, Default, PartialEq, Clone)]
 #[cfg_attr(feature = "defmt", derive(defmt::Format))]
 pub struct CtrlMsg_Req_OTAWrite {
-    pub r#ota_data: ::heapless::Vec<u8, 256>,
+    pub r#ota_data: ::heapless::Vec<u8, 1024>,
 }
 impl CtrlMsg_Req_OTAWrite {
     /// Return a reference to `ota_data`
     #[inline]
-    pub fn r#ota_data(&self) -> &::heapless::Vec<u8, 256> {
+    pub fn r#ota_data(&self) -> &::heapless::Vec<u8, 1024> {
         &self.r#ota_data
     }
     /// Return a mutable reference to `ota_data`
     #[inline]
-    pub fn mut_ota_data(&mut self) -> &mut ::heapless::Vec<u8, 256> {
+    pub fn mut_ota_data(&mut self) -> &mut ::heapless::Vec<u8, 1024> {
         &mut self.r#ota_data
     }
     /// Set the value of `ota_data`
     #[inline]
-    pub fn set_ota_data(&mut self, value: ::heapless::Vec<u8, 256>) -> &mut Self {
+    pub fn set_ota_data(&mut self, value: ::heapless::Vec<u8, 1024>) -> &mut Self {
         self.r#ota_data = value.into();
         self
     }
     /// Builder method that sets the value of `ota_data`. Useful for initializing the message.
     #[inline]
-    pub fn init_ota_data(mut self, value: ::heapless::Vec<u8, 256>) -> Self {
+    pub fn init_ota_data(mut self, value: ::heapless::Vec<u8, 1024>) -> Self {
         self.r#ota_data = value.into();
         self
     }

@@ -47,6 +47,10 @@ pub trait RpcBackend {
     async fn start_wifi(&self, ctx: &mut IoctlCtx<'_>) -> Result<(), Error>;
     async fn config_heartbeat(&self, ctx: &mut IoctlCtx<'_>, secs: u32) -> Result<(), Error>;
     async fn set_mode(&self, ctx: &mut IoctlCtx<'_>, mode: WifiMode) -> Result<(), Error>;
+    /// The largest image chunk of one OTA write request.
+    fn ota_chunk_size(&self) -> usize {
+        256
+    }
     async fn get_mac_addr(&self, ctx: &mut IoctlCtx<'_>) -> Result<[u8; 6], Error>;
     async fn scan<const N: usize>(&self, ctx: &mut IoctlCtx<'_>, result: &mut Vec<Network, N>) -> Result<(), Error>;
     async fn connect_ap(
@@ -125,6 +129,10 @@ impl RpcBackend for Backend {
 
     async fn set_mode(&self, ctx: &mut IoctlCtx<'_>, mode: WifiMode) -> Result<(), Error> {
         each_backend!(self, b => b.set_mode(ctx, mode).await)
+    }
+
+    fn ota_chunk_size(&self) -> usize {
+        each_backend!(self, b => b.ota_chunk_size())
     }
 
     async fn get_mac_addr(&self, ctx: &mut IoctlCtx<'_>) -> Result<[u8; 6], Error> {

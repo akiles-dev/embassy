@@ -344,7 +344,7 @@ impl<'a> Control<'a> {
     /// The slice is split into chunks that can be sent across
     /// the ioctl protocol to the wifi adapter.
     pub async fn ota_write(&mut self, data: &[u8]) -> Result<(), Error> {
-        for chunk in data.chunks(256) {
+        for chunk in data.chunks(self.backend.ota_chunk_size()) {
             self.backend.ota_write(&mut self.ioctl, chunk).await?;
         }
         Ok(())

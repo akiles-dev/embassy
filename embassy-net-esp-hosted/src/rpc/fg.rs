@@ -126,6 +126,14 @@ impl RpcBackend for FgBackend {
         Ok(())
     }
 
+    fn ota_chunk_size(&self) -> usize {
+        // esp-hosted-fg reassembles a control message in a 4 KiB buffer (also
+        // in the 2022 firmware, without the version request), and an SPI
+        // transfer carries 1588 bytes. So 1 KiB and the headers fit in one
+        // transfer. Fewer, bigger writes make the update much faster.
+        1024
+    }
+
     async fn get_mac_addr(&self, ctx: &mut IoctlCtx<'_>) -> Result<[u8; 6], Error> {
         let req = CtrlMsg_Req_GetMacAddress {
             mode: WifiMode::Sta as i32,

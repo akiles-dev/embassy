@@ -23,9 +23,10 @@ fn main() {
     );
 
     // Special config for things that need to be larger
+    // FgBackend::ota_chunk_size
     g.configure(
         ".CtrlMsg_Req_OTAWrite.ota_data",
-        micropb_gen::Config::new().max_bytes(256),
+        micropb_gen::Config::new().max_bytes(1024),
     );
     g.configure(
         ".CtrlMsg_Event_ESPInit.init_data",
